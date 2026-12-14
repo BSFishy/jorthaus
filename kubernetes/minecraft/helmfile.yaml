@@ -14,14 +14,36 @@ releases:
     namespace: minecraft
     createNamespace: true
     chart: itzg/minecraft
+    version: 5.2.0
     needs:
       - minecraft/minecraft-config
     values:
       - values/server.yaml
+      - fullnameOverride: minecraft-server
+        mcbackup:
+          backupName: vanilla
+          resticHostname: vanilla
+
+  - name: minecraft-server-friends
+    namespace: minecraft
+    createNamespace: true
+    chart: itzg/minecraft
+    version: 5.2.0
+    needs:
+      - minecraft/minecraft-config
+    values:
+      - values/server.yaml
+      - fullnameOverride: minecraft-server-friends
+        mcbackup:
+          backupName: friends
+          resticHostname: friends
 
   - name: minecraft-proxy
     namespace: minecraft
     createNamespace: true
     chart: itzg/minecraft-proxy
+    needs:
+      - minecraft/minecraft-server
+      - minecraft/minecraft-server-friends
     values:
       - values/proxy.yaml

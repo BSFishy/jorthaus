@@ -24,13 +24,20 @@ initContainers:
 
         [servers]
         vanilla = "minecraft-server:25565"
+        friends = "minecraft-server-friends:25565"
 
         try = [
-            "vanilla"
+            "friends"
         ]
 
         [forced-hosts]
         "mc.jort.haus" = [
+            "friends"
+        ]
+        "friends.mc.jort.haus" = [
+            "friends"
+        ]
+        "vm.mc.jort.haus" = [
             "vanilla"
         ]
 

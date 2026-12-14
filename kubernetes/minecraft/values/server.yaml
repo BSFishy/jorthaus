@@ -1,5 +1,3 @@
-fullnameOverride: minecraft-server
-
 resources:
   requests:
     cpu: "1"
@@ -62,8 +60,6 @@ mcbackup:
       memory: 512Mi
   backupMethod: restic
   backupInterval: 24h
-  backupName: vanilla
-  resticHostname: vanilla
   pauseIfNoPlayers: "false"
   excludes: "*.jar,cache,logs"
   pruneResticRetention: "--keep-daily 14 --keep-weekly 8 --keep-monthly 12"

@@ -34,6 +34,24 @@ resource "unifi_dynamic_dns" "minecraft_public" {
   password  = var.cloudflare_ddns_password
 }
 
+resource "cloudflare_dns_record" "minecraft_subdomains" {
+  count = var.cloudflare_zone_id == null ? 0 : 1
+
+  zone_id = var.cloudflare_zone_id
+  name    = "*.${var.minecraft_public_hostname}"
+  type    = "CNAME"
+  content = "${var.minecraft_public_hostname}.${var.dns_domain}"
+  ttl     = 1
+  proxied = false
+}
+
+resource "unifi_dns_record" "minecraft_subdomains_internal" {
+  site        = var.site
+  name        = "*.${var.minecraft_public_hostname}.${var.dns_domain}"
+  record_type = "A"
+  value       = var.minecraft_velocity_load_balancer_ip
+}
+
 resource "unifi_port_forward" "minecraft_velocity" {
   site     = var.site
   name     = "Minecraft Velocity"
