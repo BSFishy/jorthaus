@@ -556,6 +556,7 @@ in
                   archive_mode = "on";
                   archive_timeout = "60s";
                   archive_command = "${lib.getExe walGWrapper} wal-push %p";
+                  restore_command = "${lib.getExe walGRestoreWrapper} \"%f\" \"%p\"";
                 };
               };
             };
@@ -588,6 +589,7 @@ in
               archive_mode = "on";
               archive_timeout = "60s";
               archive_command = "${lib.getExe walGWrapper} wal-push %p";
+              restore_command = "${lib.getExe walGRestoreWrapper} \"%f\" \"%p\"";
             };
 
             pg_hba = [
