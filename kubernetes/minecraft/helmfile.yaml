@@ -20,6 +20,9 @@ releases:
     values:
       - values/server.yaml
       - fullnameOverride: minecraft-server
+        minecraftServer:
+          whitelist: "BSFishy"
+          ops: "BSFishy"
         mcbackup:
           backupName: vanilla
           resticHostname: vanilla
@@ -34,6 +37,9 @@ releases:
     values:
       - values/server.yaml
       - fullnameOverride: minecraft-server-friends
+        minecraftServer:
+          whitelist: "BSFishy"
+          ops: "BSFishy"
         mcbackup:
           backupName: friends
           resticHostname: friends
