@@ -33,7 +33,7 @@ spec:
   storageClassName: seaweedfs-storage
   resources:
     requests:
-      storage: 10Gi
+      storage: 50Gi
 ---
 apiVersion: batch/v1
 kind: CronJob

@@ -40,7 +40,8 @@ The `thanos-block-backup` CronJob runs every six hours at minute 17 UTC. Its
 init container replicates eligible blocks from SeaweedFS to B2; only after that
 succeeds does its container run a one-shot Compactor against B2. The B2
 Compactor applies 90-day retention at all resolutions and uses a dedicated
-10Gi working PVC. Keep the replication and B2 compaction steps serialized.
+50Gi working PVC for local block downloads and compaction. Keep the replication
+and B2 compaction steps serialized.
 
 The backup Job uses its own SeaweedFS list/read-only grant and B2 read/write
 key. Restore drills use the separate `thanos-block-restore-readonly`

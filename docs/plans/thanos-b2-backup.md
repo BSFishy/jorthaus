@@ -102,6 +102,17 @@ the same bucket.
   no reported issues. A scratch Thanos Store/Query returned `count(up) = 76` at
   `2026-10-13T15:00:00Z`. The scratch PVC, query pod, and temporary test
   configuration were removed afterward.
+- On 2026-12-07, the backup working PVC was expanded in place from 10Gi to
+  50Gi after compaction hit `no space left on device`. Two manual backup Jobs
+  overlapped on the same working PVC; their initial failures included local
+  filesystem and index checksum errors. A later, non-overlapping attempt
+  completed compaction but failed during downsampling: SeaweedFS FUSE reported
+  `CreateEntry ... meta.json.tmp: precondition failed`, which Thanos surfaced
+  as `input/output error`. The remote filer listing showed `meta.json` present
+  and no `meta.json.tmp`; the exact rejected write condition is unknown. The
+  mount client reports SeaweedFS 4.56 while the filer hosts run 4.48. The
+  CronJob is temporarily suspended during investigation; backup completion
+  remains unverified.
 - The earlier in-memory Thanos `v0.42.4` test validated source deletion-mark
   handling, destination-side retention marking, and delayed cleanup. It remains
   separate from the completed B2 restore test.
