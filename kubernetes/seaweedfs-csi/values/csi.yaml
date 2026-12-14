@@ -1,8 +1,13 @@
 seaweedfsFiler: seaweed-filer.service.jort.haus:8888
 storageClassName: seaweedfs-storage
 storageClassVolumeBindingMode: Immediate
+fsGroupPolicy: ReadWriteOnceWithFSType
 isDefaultStorageClass: true
 tlsSecret: seaweedfs-csi-config
+
+vacStore:
+  useTls: true
+  caFile: /var/run/secrets/app/tls/ca.crt
 
 security:
   enabled: true
@@ -10,12 +15,17 @@ security:
 
 seaweedfsCsiPlugin:
   image: chrislusf/seaweedfs-csi-driver
-  tag: v1.4.31
+  tag: v1.4.41
 
 mountService:
   enabled: true
   image: chrislusf/seaweedfs-mount
-  tag: v1.4.31
+  tag: v1.4.41
+  updateStrategy:
+    type: OnDelete
 
 node:
   enabled: true
+  mountStateDir: /csi/mount-state
+  updateStrategy:
+    type: OnDelete
