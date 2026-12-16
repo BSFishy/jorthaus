@@ -22,10 +22,10 @@ lights:
       enabled: false
 
     Morning:
-      brightness_pct: 15
+      brightness_pct: 25
 
     Day:
       brightness_pct: 100
 
     Evening:
-      brightness_pct: 35
+      brightness_pct: 45
