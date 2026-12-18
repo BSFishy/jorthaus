@@ -1,0 +1,33 @@
+persistentVolumeClaims:
+  - name: sonarr-config
+    storage: 2Gi
+  - name: sonarr-4k-config
+    storage: 2Gi
+  - name: radarr-config
+    storage: 2Gi
+  - name: radarr-4k-config
+    storage: 2Gi
+  - name: prowlarr-config
+    storage: 2Gi
+  - name: recyclarr-config
+    storage: 1Gi
+
+apiKeyGenerators:
+  - name: sonarr
+  - name: sonarr-4k
+  - name: radarr
+  - name: radarr-4k
+
+services:
+  - name: sonarr
+    port: 8989
+  - name: sonarr-4k
+    port: 8989
+  - name: radarr
+    port: 7878
+  - name: radarr-4k
+    port: 7878
+  - name: prowlarr
+    port: 9696
+  - name: flaresolverr
+    port: 8191

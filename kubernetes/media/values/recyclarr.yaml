@@ -34,6 +34,16 @@ controllers:
               secretKeyRef:
                 name: radarr-api-key
                 key: password
+          SONARR_4K_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: sonarr-4k-api-key
+                key: password
+          RADARR_4K_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: radarr-4k-api-key
+                key: password
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true

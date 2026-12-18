@@ -40,6 +40,48 @@ resource "authentik_policy_binding" "radarr_admins" {
   order  = 0
 }
 
+resource "authentik_provider_proxy" "sonarr_4k" {
+  name                  = "Sonarr 4K"
+  external_host         = "https://sonarr-4k.jort.haus"
+  mode                  = "forward_single"
+  access_token_validity = "hours=8"
+  authorization_flow    = data.authentik_flow.provider_authorization.id
+  invalidation_flow     = data.authentik_flow.provider_invalidation.id
+}
+
+resource "authentik_application" "sonarr_4k" {
+  name              = "Sonarr 4K"
+  slug              = "sonarr-4k"
+  protocol_provider = authentik_provider_proxy.sonarr_4k.id
+}
+
+resource "authentik_policy_binding" "sonarr_4k_admins" {
+  target = authentik_application.sonarr_4k.uuid
+  group  = data.authentik_group.jorthaus_admins.id
+  order  = 0
+}
+
+resource "authentik_provider_proxy" "radarr_4k" {
+  name                  = "Radarr 4K"
+  external_host         = "https://radarr-4k.jort.haus"
+  mode                  = "forward_single"
+  access_token_validity = "hours=8"
+  authorization_flow    = data.authentik_flow.provider_authorization.id
+  invalidation_flow     = data.authentik_flow.provider_invalidation.id
+}
+
+resource "authentik_application" "radarr_4k" {
+  name              = "Radarr 4K"
+  slug              = "radarr-4k"
+  protocol_provider = authentik_provider_proxy.radarr_4k.id
+}
+
+resource "authentik_policy_binding" "radarr_4k_admins" {
+  target = authentik_application.radarr_4k.uuid
+  group  = data.authentik_group.jorthaus_admins.id
+  order  = 0
+}
+
 resource "authentik_provider_proxy" "prowlarr" {
   name                  = "Prowlarr"
   external_host         = "https://prowlarr.jort.haus"

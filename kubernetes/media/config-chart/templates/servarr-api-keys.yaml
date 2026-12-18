@@ -1,9 +1,9 @@
-{{- range list "sonarr" "radarr" }}
+{{- range $app := .Values.apiKeyGenerators }}
 ---
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Password
 metadata:
-  name: {{ . }}-api-key-generator
+  name: {{ $app.name }}-api-key-generator
   namespace: {{ $.Release.Namespace }}
 spec:
   length: 32
@@ -16,12 +16,12 @@ spec:
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: {{ . }}-api-key
+  name: {{ $app.name }}-api-key
   namespace: {{ $.Release.Namespace }}
 spec:
   refreshPolicy: CreatedOnce
   target:
-    name: {{ . }}-api-key
+    name: {{ $app.name }}-api-key
     creationPolicy: Owner
     deletionPolicy: Retain
   dataFrom:
@@ -29,5 +29,5 @@ spec:
         generatorRef:
           apiVersion: generators.external-secrets.io/v1alpha1
           kind: Password
-          name: {{ . }}-api-key-generator
+          name: {{ $app.name }}-api-key-generator
 {{- end }}

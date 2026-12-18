@@ -24,6 +24,26 @@ releases:
     values:
       - values/radarr.yaml
 
+  - name: sonarr-4k
+    namespace: media
+    createNamespace: true
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 4.2.0
+    needs:
+      - media/media-config
+    values:
+      - values/sonarr-4k.yaml
+
+  - name: radarr-4k
+    namespace: media
+    createNamespace: true
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 4.2.0
+    needs:
+      - media/media-config
+    values:
+      - values/radarr-4k.yaml
+
   - name: prowlarr
     namespace: media
     createNamespace: true
@@ -53,5 +73,7 @@ releases:
       - media/media-config
       - media/sonarr
       - media/radarr
+      - media/sonarr-4k
+      - media/radarr-4k
     values:
       - values/recyclarr.yaml

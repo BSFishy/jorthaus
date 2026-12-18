@@ -1,9 +1,9 @@
-{{- range list "sonarr" "radarr" "prowlarr" }}
+{{- range $claim := .Values.persistentVolumeClaims }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ . }}-config
+  name: {{ $claim.name }}
   namespace: {{ $.Release.Namespace }}
 spec:
   accessModes:
@@ -11,18 +11,5 @@ spec:
   storageClassName: seaweedfs-storage
   resources:
     requests:
-      storage: 2Gi
+      storage: {{ $claim.storage }}
 {{- end }}
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: recyclarr-config
-  namespace: {{ .Release.Namespace }}
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: seaweedfs-storage
-  resources:
-    requests:
-      storage: 1Gi

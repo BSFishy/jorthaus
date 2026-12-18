@@ -35,6 +35,34 @@ spec:
       services:
         - name: radarr
           port: 7878
+    - match: Host(`sonarr-4k.jort.haus`) && PathPrefix(`/outpost.goauthentik.io/`)
+      kind: Rule
+      priority: 20
+      services:
+        - name: authentik-server
+          port: 80
+    - match: Host(`sonarr-4k.jort.haus`)
+      kind: Rule
+      priority: 10
+      middlewares:
+        - name: media-authentik
+      services:
+        - name: sonarr-4k
+          port: 8989
+    - match: Host(`radarr-4k.jort.haus`) && PathPrefix(`/outpost.goauthentik.io/`)
+      kind: Rule
+      priority: 20
+      services:
+        - name: authentik-server
+          port: 80
+    - match: Host(`radarr-4k.jort.haus`)
+      kind: Rule
+      priority: 10
+      middlewares:
+        - name: media-authentik
+      services:
+        - name: radarr-4k
+          port: 7878
     - match: Host(`prowlarr.jort.haus`) && PathPrefix(`/outpost.goauthentik.io/`)
       kind: Rule
       priority: 20
