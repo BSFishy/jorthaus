@@ -1,79 +1,121 @@
-controllers:
-  recyclarr:
-    type: deployment
-    pod:
-      labels:
-        jort.haus/media-app: recyclarr
-    containers:
-      app:
-        image:
-          repository: ghcr.io/recyclarr/recyclarr
-          tag: 9.1.0@sha256:65ddc1e37d3c85c19ac2fc0aacffe02595c805264014754060c418c1bf431691
-        env:
-          RECYCLARR_API_KEY:
-            valueFrom:
-              secretKeyRef:
-                name: recyclarr-api-key
-                key: password
-          SONARR_API_KEY:
-            valueFrom:
-              secretKeyRef:
-                name: sonarr-api-key
-                key: password
-          RADARR_API_KEY:
-            valueFrom:
-              secretKeyRef:
-                name: radarr-api-key
-                key: password
-          SONARR_4K_API_KEY:
-            valueFrom:
-              secretKeyRef:
-                name: sonarr-4k-api-key
-                key: password
-          RADARR_4K_API_KEY:
-            valueFrom:
-              secretKeyRef:
-                name: radarr-4k-api-key
-                key: password
-        securityContext:
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop:
-              - ALL
-        resources:
-          requests:
-            cpu: 10m
-            memory: 128Mi
-          limits:
-            memory: 256Mi
+image:
+  repository: ghcr.io/recyclarr/recyclarr
+  tag: 9.1.0@sha256:65ddc1e37d3c85c19ac2fc0aacffe02595c805264014754060c418c1bf431691
+
+apiKey:
+  existingSecret: recyclarr-api-key
+  existingSecretKey: password
+
+auth:
+  oidc:
+    issuer: https://auth.jort.haus/application/o/recyclarr
+    clientId:
+      existingSecret: recyclarr-oidc
+      existingSecretKey: client-id
+    clientSecret:
+      existingSecret: recyclarr-oidc
+      existingSecretKey: client-secret
+    redirectUrl: https://recyclarr.jort.haus/api/v1/auth/oidc/callback
+    autoRedirect: true
+
+configs:
+  existingConfigMap: recyclarr-config
+
+settings:
+  content: |
+    server:
+      schedule:
+        cron: "0 0 * * *"
+      logging:
+        format: text
+
+env:
+  - name: TZ
+    value: Etc/UTC
+  - name: SONARR_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: sonarr-api-key
+        key: password
+  - name: RADARR_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: radarr-api-key
+        key: password
+  - name: SONARR_4K_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: sonarr-4k-api-key
+        key: password
+  - name: RADARR_4K_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: radarr-4k-api-key
+        key: password
 
 persistence:
-  config:
-    existingClaim: recyclarr-config
-    globalMounts:
-      - path: /config
-  config-file:
-    type: configMap
-    name: recyclarr-config
-    globalMounts:
-      - path: /config/recyclarr.yml
-        subPath: recyclarr.yml
-      - path: /config/settings.yml
-        subPath: settings.yml
-  tmp:
-    type: emptyDir
-    globalMounts:
-      - path: /tmp
+  state:
+    storageClass: seaweedfs-storage
+    size: 1Gi
+  data:
+    enabled: false
 
-defaultPodOptions:
-  enableServiceLinks: false
-  automountServiceAccountToken: false
-  securityContext:
-    runAsNonRoot: true
-    runAsUser: 1000
-    runAsGroup: 1000
-    fsGroup: 1000
-    fsGroupChangePolicy: OnRootMismatch
-    seccompProfile:
-      type: RuntimeDefault
+serviceAccount:
+  name: recyclarr
+
+extraVolumes:
+  - name: legacy-state
+    persistentVolumeClaim:
+      claimName: recyclarr-config
+
+extraVolumeMounts:
+  - name: legacy-state
+    mountPath: /legacy
+    readOnly: true
+
+initContainers:
+  - name: migrate-state
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    command:
+      - sh
+      - -ec
+      - |
+        if [ ! -e /state/server.db ] && [ -e /legacy/state/server.db ]; then
+          cp -R /legacy/state/. /state/
+          rm -f /state/recyclarr-server.lock
+        fi
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
+    volumeMounts:
+      - name: state
+        mountPath: /state
+      - name: legacy-state
+        mountPath: /legacy
+        readOnly: true
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 512Mi

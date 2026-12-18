@@ -67,8 +67,8 @@ releases:
   - name: recyclarr
     namespace: media
     createNamespace: true
-    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
-    version: 4.2.0
+    chart: oci://ghcr.io/recyclarr/charts/recyclarr
+    version: 9.1.0
     needs:
       - media/media-config
       - media/sonarr

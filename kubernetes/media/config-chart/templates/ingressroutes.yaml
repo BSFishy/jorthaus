@@ -63,6 +63,12 @@ spec:
       services:
         - name: radarr-4k
           port: 7878
+    - match: Host(`recyclarr.jort.haus`)
+      kind: Rule
+      priority: 10
+      services:
+        - name: recyclarr
+          port: 7982
     - match: Host(`prowlarr.jort.haus`) && PathPrefix(`/outpost.goauthentik.io/`)
       kind: Rule
       priority: 20

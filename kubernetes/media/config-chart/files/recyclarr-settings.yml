@@ -1,5 +1,0 @@
-server:
-  schedule:
-    cron: "0 0 * * *"
-  logging:
-    format: text
