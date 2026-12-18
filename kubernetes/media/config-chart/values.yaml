@@ -17,6 +17,7 @@ apiKeyGenerators:
   - name: sonarr-4k
   - name: radarr
   - name: radarr-4k
+  - name: recyclarr
 
 services:
   - name: sonarr

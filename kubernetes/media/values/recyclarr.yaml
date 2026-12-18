@@ -1,29 +1,20 @@
 controllers:
   recyclarr:
-    type: cronjob
-    cronjob:
-      schedule: "0 0 * * *"
-      timeZone: Etc/UTC
-      startingDeadlineSeconds: 3600
-      concurrencyPolicy: Forbid
-      successfulJobsHistory: 1
-      failedJobsHistory: 1
-      ttlSecondsAfterFinished: 86400
-      backoffLimit: 0
+    type: deployment
     pod:
-      restartPolicy: Never
       labels:
         jort.haus/media-app: recyclarr
     containers:
       app:
         image:
           repository: ghcr.io/recyclarr/recyclarr
-          tag: 8.8.0@sha256:b1fbb929ba718fdbdac2c1fc25b32b0ae916d7a5a0892c2068c9bfae6f1a9209
-        args:
-          - sync
-          - --config
-          - /config/recyclarr.yml
+          tag: 9.1.0@sha256:65ddc1e37d3c85c19ac2fc0aacffe02595c805264014754060c418c1bf431691
         env:
+          RECYCLARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: recyclarr-api-key
+                key: password
           SONARR_API_KEY:
             valueFrom:
               secretKeyRef:
@@ -68,6 +59,8 @@ persistence:
     globalMounts:
       - path: /config/recyclarr.yml
         subPath: recyclarr.yml
+      - path: /config/settings.yml
+        subPath: settings.yml
   tmp:
     type: emptyDir
     globalMounts:

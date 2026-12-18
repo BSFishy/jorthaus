@@ -6,3 +6,5 @@ metadata:
 data:
   recyclarr.yml: |-
 {{ .Files.Get "files/recyclarr.yml" | indent 4 }}
+  settings.yml: |-
+{{ .Files.Get "files/recyclarr-settings.yml" | indent 4 }}
