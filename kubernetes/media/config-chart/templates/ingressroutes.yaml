@@ -95,6 +95,12 @@ spec:
       services:
         - name: jellyfin
           port: 8096
+    - match: Host(`seerr.jort.haus`)
+      kind: Rule
+      priority: 10
+      services:
+        - name: seerr
+          port: 80
     - match: Host(`magnetissimo.jort.haus`) && PathPrefix(`/outpost.goauthentik.io/`)
       kind: Rule
       priority: 20

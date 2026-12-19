@@ -1,0 +1,32 @@
+replicaCount: 1
+fullnameOverride: seerr
+
+image:
+  registry: ghcr.io
+  repository: seerr-team/seerr
+  tag: v3.5.2
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+serviceAccount:
+  automount: false
+
+podLabels:
+  jort.haus/media-app: seerr
+
+config:
+  persistence:
+    size: 10Gi
+    accessModes:
+      - ReadWriteOnce
+    storageClass: seaweedfs-storage
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 1Gi
