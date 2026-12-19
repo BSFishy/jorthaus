@@ -102,3 +102,24 @@ resource "authentik_policy_binding" "prowlarr_admins" {
   group  = data.authentik_group.jorthaus_admins.id
   order  = 0
 }
+
+resource "authentik_provider_proxy" "qbittorrent" {
+  name                  = "qBittorrent"
+  external_host         = "https://torrent.jort.haus"
+  mode                  = "forward_single"
+  access_token_validity = "hours=8"
+  authorization_flow    = data.authentik_flow.provider_authorization.id
+  invalidation_flow     = data.authentik_flow.provider_invalidation.id
+}
+
+resource "authentik_application" "qbittorrent" {
+  name              = "qBittorrent"
+  slug              = "qbittorrent"
+  protocol_provider = authentik_provider_proxy.qbittorrent.id
+}
+
+resource "authentik_policy_binding" "qbittorrent_admins" {
+  target = authentik_application.qbittorrent.uuid
+  group  = data.authentik_group.jorthaus_admins.id
+  order  = 0
+}

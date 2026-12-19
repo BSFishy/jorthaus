@@ -124,6 +124,26 @@ plan-system:
 apply-system:
   TF_VAR_cloudflare_api_token="$CLOUDFLARE_API_TOKEN" tofu apply
 
+# plan the OpenBao resources used by media application credentials
+[group('terraform')]
+[working-directory: 'terraform/system']
+plan-media-credentials:
+  TF_VAR_cloudflare_api_token="$CLOUDFLARE_API_TOKEN" tofu plan \
+    -target=vault_mount.media \
+    -target=vault_policy.qbittorrent \
+    -target=vault_kubernetes_auth_backend_role.qbittorrent \
+    -target=vault_kubernetes_auth_backend_role.recyclarr
+
+# apply the OpenBao resources used by media application credentials
+[group('terraform')]
+[working-directory: 'terraform/system']
+apply-media-credentials:
+  TF_VAR_cloudflare_api_token="$CLOUDFLARE_API_TOKEN" tofu apply \
+    -target=vault_mount.media \
+    -target=vault_policy.qbittorrent \
+    -target=vault_kubernetes_auth_backend_role.qbittorrent \
+    -target=vault_kubernetes_auth_backend_role.recyclarr
+
 # plan the OneUptime database credential resources
 [group('terraform')]
 [working-directory: 'terraform/system']

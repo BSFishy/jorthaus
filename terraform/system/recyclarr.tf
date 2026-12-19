@@ -11,7 +11,7 @@ resource "vault_policy" "recyclarr" {
 resource "vault_kubernetes_auth_backend_role" "recyclarr" {
   backend                          = vault_auth_backend.kubernetes.path
   role_name                        = "recyclarr"
-  bound_service_account_names      = ["recyclarr-secret-sync"]
+  bound_service_account_names      = ["openbao-secret-sync"]
   bound_service_account_namespaces = ["media"]
   audience                         = "vault"
   token_policies                   = [vault_policy.recyclarr.name]

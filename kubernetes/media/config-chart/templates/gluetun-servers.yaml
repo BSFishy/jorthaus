@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gluetun-pia-servers
+  namespace: {{ .Release.Namespace }}
+data:
+  servers.json: |
+{{ .Files.Get "files/gluetun-pia-servers.json" | nindent 4 }}

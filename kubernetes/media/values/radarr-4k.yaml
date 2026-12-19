@@ -70,6 +70,10 @@ persistence:
     existingClaim: radarr-4k-config
     globalMounts:
       - path: /config
+  media:
+    existingClaim: media
+    globalMounts:
+      - path: /media
   tmp:
     type: emptyDir
     globalMounts:

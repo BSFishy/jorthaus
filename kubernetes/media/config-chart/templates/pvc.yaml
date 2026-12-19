@@ -7,7 +7,7 @@ metadata:
   namespace: {{ $.Release.Namespace }}
 spec:
   accessModes:
-    - ReadWriteOnce
+    - {{ $claim.accessMode | default "ReadWriteOnce" }}
   storageClassName: seaweedfs-storage
   resources:
     requests:

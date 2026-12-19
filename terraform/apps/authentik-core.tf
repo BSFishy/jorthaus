@@ -18,6 +18,7 @@ locals {
     authentik_provider_proxy.sonarr_4k.id,
     authentik_provider_proxy.radarr_4k.id,
     authentik_provider_proxy.prowlarr.id,
+    authentik_provider_proxy.qbittorrent.id,
   ]
 }
 

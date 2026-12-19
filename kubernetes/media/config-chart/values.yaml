@@ -11,6 +11,11 @@ persistentVolumeClaims:
     storage: 2Gi
   - name: recyclarr-config
     storage: 1Gi
+  - name: qbittorrent-config
+    storage: 1Gi
+  - name: media
+    storage: 1Ti
+    accessMode: ReadWriteMany
 
 apiKeyGenerators:
   - name: sonarr
