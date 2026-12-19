@@ -45,5 +45,13 @@ frr_neighbors = [
   {
     name    = "gaia-03"
     address = "10.1.10.3"
+  },
+  {
+    name    = "gaia-04"
+    address = "10.1.10.4"
+  },
+  {
+    name    = "gaia-05"
+    address = "10.1.10.5"
   }
 ]
