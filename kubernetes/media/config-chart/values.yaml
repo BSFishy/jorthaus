@@ -17,6 +17,8 @@ persistentVolumeClaims:
     storage: 1Gi
   - name: qbit-manage-config
     storage: 1Gi
+  - name: qbitrr-config
+    storage: 1Gi
   - name: media
     storage: 1Ti
     accessMode: ReadWriteMany
@@ -44,3 +46,5 @@ services:
     port: 8191
   - name: qui
     port: 7476
+  - name: qbitrr
+    port: 6969

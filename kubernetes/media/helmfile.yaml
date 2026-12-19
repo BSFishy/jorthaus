@@ -96,6 +96,21 @@ releases:
     values:
       - values/qbit-manage.yaml
 
+  - name: qbitrr
+    namespace: media
+    createNamespace: true
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 4.2.0
+    needs:
+      - media/media-config
+      - media/qbittorrent
+      - media/sonarr
+      - media/sonarr-4k
+      - media/radarr
+      - media/radarr-4k
+    values:
+      - values/qbitrr.yaml
+
   - name: recyclarr
     namespace: media
     createNamespace: true

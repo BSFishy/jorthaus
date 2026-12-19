@@ -1,0 +1,181 @@
+controllers:
+  qbitrr:
+    pod:
+      labels:
+        jort.haus/media-app: qbitrr
+    initContainers:
+      seed-config:
+        image:
+          repository: feramance/qbitrr
+          tag: v5.14.11-2@sha256:68723120f0643103d281ad2030436a5b74501c963ba808cc2fa8bfc66dc529ba
+        command: ["/bin/sh", "-ec"]
+        args:
+          - |
+            if [ ! -e /config/config.toml ]; then
+              python - <<'PY'
+            import json
+            import os
+            from pathlib import Path
+
+            config = Path("/seed/config.toml").read_text()
+            for name in (
+                "QBITRR_OIDC_CLIENT_ID",
+                "QBITRR_OIDC_CLIENT_SECRET",
+                "SONARR_API_KEY",
+                "SONARR_4K_API_KEY",
+                "RADARR_API_KEY",
+                "RADARR_4K_API_KEY",
+            ):
+                config = config.replace(f'"__{name}__"', json.dumps(os.environ[name]))
+            Path("/config/config.toml").write_text(config)
+            PY
+            fi
+        env:
+          QBITRR_OIDC_CLIENT_ID:
+            valueFrom:
+              secretKeyRef:
+                name: qbitrr-oidc
+                key: client-id
+          QBITRR_OIDC_CLIENT_SECRET:
+            valueFrom:
+              secretKeyRef:
+                name: qbitrr-oidc
+                key: client-secret
+          SONARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: sonarr-api-key
+                key: password
+          SONARR_4K_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: sonarr-4k-api-key
+                key: password
+          RADARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: radarr-api-key
+                key: password
+          RADARR_4K_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: radarr-4k-api-key
+                key: password
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+    containers:
+      app:
+        image:
+          repository: feramance/qbitrr
+          tag: v5.14.11-2@sha256:68723120f0643103d281ad2030436a5b74501c963ba808cc2fa8bfc66dc529ba
+        command: ["python", "-m", "qBitrr.main"]
+        env:
+          PYTHONPATH: /opt/qbitrr-runtime
+          TZ: Etc/UTC
+        ports:
+          - name: http
+            containerPort: 6969
+            protocol: TCP
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /web/meta
+                port: 6969
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /web/meta
+                port: 6969
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /web/meta
+                port: 6969
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 30
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+
+persistence:
+  config:
+    existingClaim: qbitrr-config
+    advancedMounts:
+      qbitrr:
+        seed-config:
+          - path: /config
+        app:
+          - path: /config
+  seed:
+    type: configMap
+    name: qbitrr-default-config
+    items:
+      - key: config.toml
+        path: config.toml
+    advancedMounts:
+      qbitrr:
+        seed-config:
+          - path: /seed
+            readOnly: true
+  runtime:
+    type: configMap
+    name: qbitrr-runtime
+    items:
+      - key: sitecustomize.py
+        path: sitecustomize.py
+    advancedMounts:
+      qbitrr:
+        app:
+          - path: /opt/qbitrr-runtime
+            readOnly: true
+  media:
+    existingClaim: media
+    advancedMounts:
+      qbitrr:
+        app:
+          - path: /data
+  tmp:
+    type: emptyDir
+    advancedMounts:
+      qbitrr:
+        app:
+          - path: /tmp
+
+defaultPodOptions:
+  enableServiceLinks: false
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault

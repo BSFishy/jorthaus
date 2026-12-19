@@ -134,7 +134,9 @@ plan-media-credentials:
     -target=vault_kubernetes_auth_backend_role.qbittorrent \
     -target=vault_kubernetes_auth_backend_role.recyclarr \
     -target=vault_policy.qui \
-    -target=vault_kubernetes_auth_backend_role.qui
+    -target=vault_kubernetes_auth_backend_role.qui \
+    -target=vault_policy.qbitrr \
+    -target=vault_kubernetes_auth_backend_role.qbitrr
 
 # apply the OpenBao resources used by media application credentials
 [group('terraform')]
@@ -146,7 +148,9 @@ apply-media-credentials:
     -target=vault_kubernetes_auth_backend_role.qbittorrent \
     -target=vault_kubernetes_auth_backend_role.recyclarr \
     -target=vault_policy.qui \
-    -target=vault_kubernetes_auth_backend_role.qui
+    -target=vault_kubernetes_auth_backend_role.qui \
+    -target=vault_policy.qbitrr \
+    -target=vault_kubernetes_auth_backend_role.qbitrr
 
 # plan the OneUptime database credential resources
 [group('terraform')]

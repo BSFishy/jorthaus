@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: qbitrr-default-config
+  namespace: {{ .Release.Namespace }}
+data:
+  config.toml: |-
+{{ .Files.Get "files/qbitrr-config.toml" | indent 4 }}
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: qbitrr-openbao
+  namespace: {{ .Release.Namespace }}
+spec:
+  provider:
+    vault:
+      server: https://openbao.service.jort.haus:8200
+      path: authentik
+      version: v2
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: qbitrr
+          serviceAccountRef:
+            audiences:
+              - vault
+            name: openbao-secret-sync
+            namespace: {{ .Release.Namespace }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: qbitrr-oidc
+  namespace: {{ .Release.Namespace }}
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: qbitrr-openbao
+    kind: SecretStore
+  target:
+    name: qbitrr-oidc
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  data:
+    - secretKey: client-id
+      remoteRef:
+        key: qbitrr-oidc
+        property: client_id
+    - secretKey: client-secret
+      remoteRef:
+        key: qbitrr-oidc
+        property: client_secret

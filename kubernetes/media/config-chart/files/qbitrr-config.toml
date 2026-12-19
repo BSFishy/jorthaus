@@ -1,0 +1,70 @@
+[Settings]
+ConfigVersion = "5.14.11"
+ConsoleLevel = "INFO"
+Logging = true
+CompletedDownloadFolder = "/data/torrents"
+FreeSpace = "-1"
+FreeSpaceFolder = "/data/torrents"
+AutoPauseResume = false
+FFprobeAutoUpdate = false
+AutoUpdateEnabled = false
+AutoRestartProcesses = true
+
+[WebUI]
+Host = "0.0.0.0"
+Port = 6969
+AuthDisabled = false
+AllowInsecureExposure = false
+AllowInsecureTokenQuery = false
+BehindHttpsProxy = true
+UrlBase = ""
+LocalAuthEnabled = true
+OIDCEnabled = true
+Username = ""
+PasswordHash = ""
+LiveArr = true
+Theme = "Dark"
+ViewDensity = "Comfortable"
+
+[WebUI.OIDC]
+Authority = "https://auth.jort.haus/application/o/qbitrr"
+ClientId = "__QBITRR_OIDC_CLIENT_ID__"
+ClientSecret = "__QBITRR_OIDC_CLIENT_SECRET__"
+Scopes = "openid profile email"
+CallbackPath = "/signin-oidc"
+RequireHttpsMetadata = true
+
+[qBit]
+Disabled = false
+Host = "qbittorrent.media.svc.cluster.local"
+Port = 80
+UserName = ""
+Password = ""
+SkipTLSVerify = false
+ManagedCategories = []
+MatchSubcategories = false
+Trackers = []
+
+[Sonarr-TV]
+Managed = false
+URI = "http://sonarr.media.svc.cluster.local:8989"
+APIKey = "__SONARR_API_KEY__"
+Category = "tv-hd"
+
+[Sonarr-4K]
+Managed = false
+URI = "http://sonarr-4k.media.svc.cluster.local:8989"
+APIKey = "__SONARR_4K_API_KEY__"
+Category = "tv-4k"
+
+[Radarr-HD]
+Managed = false
+URI = "http://radarr.media.svc.cluster.local:7878"
+APIKey = "__RADARR_API_KEY__"
+Category = "movies-hd"
+
+[Radarr-4K]
+Managed = false
+URI = "http://radarr-4k.media.svc.cluster.local:7878"
+APIKey = "__RADARR_4K_API_KEY__"
+Category = "movies-4k"
