@@ -16,6 +16,7 @@ persistentVolumeClaims:
   - name: media
     storage: 1Ti
     accessMode: ReadWriteMany
+    storageClassName: seaweedfs-media-single-copy
 
 apiKeyGenerators:
   - name: sonarr

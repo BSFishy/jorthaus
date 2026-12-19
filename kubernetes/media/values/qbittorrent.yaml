@@ -53,7 +53,7 @@ controllers:
               command:
                 - /bin/sh
                 - -c
-                - umount -l /media 2>/dev/null || true; sleep 5
+                - umount -l /data 2>/dev/null || true; sleep 5
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
@@ -168,7 +168,7 @@ persistence:
   media:
     existingClaim: media
     globalMounts:
-      - path: /media
+      - path: /data
   tunnel:
     type: hostPath
     hostPath: /dev/net/tun

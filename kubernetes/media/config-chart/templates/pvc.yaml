@@ -8,7 +8,7 @@ metadata:
 spec:
   accessModes:
     - {{ $claim.accessMode | default "ReadWriteOnce" }}
-  storageClassName: seaweedfs-storage
+  storageClassName: {{ $claim.storageClassName | default "seaweedfs-storage" }}
   resources:
     requests:
       storage: {{ $claim.storage }}
