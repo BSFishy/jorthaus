@@ -74,6 +74,17 @@ releases:
     values:
       - values/qbittorrent.yaml
 
+  - name: qui
+    namespace: media
+    createNamespace: true
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 4.2.0
+    needs:
+      - media/media-config
+      - media/qbittorrent
+    values:
+      - values/qui.yaml
+
   - name: recyclarr
     namespace: media
     createNamespace: true

@@ -77,6 +77,12 @@ spec:
       services:
         - name: qbittorrent
           port: 80
+    - match: Host(`qui.jort.haus`)
+      kind: Rule
+      priority: 10
+      services:
+        - name: qui
+          port: 7476
     - match: Host(`recyclarr.jort.haus`)
       kind: Rule
       priority: 10

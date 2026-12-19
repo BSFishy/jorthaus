@@ -1,0 +1,100 @@
+controllers:
+  qui:
+    pod:
+      labels:
+        jort.haus/media-app: qui
+    containers:
+      app:
+        image:
+          repository: ghcr.io/autobrr/qui
+          tag: v1.39.0@sha256:3ad3ceb59fafe6789d7081eb88790c8a9a33d49b7dc868103639bf5c9edf7064
+        env:
+          GOMEMLIMIT: 448MiB
+          QUI__HOST: 0.0.0.0
+          QUI__PORT: "7476"
+          QUI__DISABLE_SELF_UPDATE: "true"
+          QUI__OIDC_ENABLED: "true"
+          QUI__OIDC_ISSUER: https://auth.jort.haus/application/o/qui/
+          QUI__OIDC_CLIENT_ID:
+            valueFrom:
+              secretKeyRef:
+                name: qui-oidc
+                key: client-id
+          QUI__OIDC_CLIENT_SECRET:
+            valueFrom:
+              secretKeyRef:
+                name: qui-oidc
+                key: client-secret
+          QUI__OIDC_REDIRECT_URL: https://qui.jort.haus/api/auth/oidc/callback
+          QUI__OIDC_DISABLE_BUILT_IN_LOGIN: "false"
+          QUI__SESSION_COOKIE_SECURE: "true"
+          TZ: Etc/UTC
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz/liveness
+                port: 7476
+              periodSeconds: 10
+              timeoutSeconds: 2
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz/readiness
+                port: 7476
+              periodSeconds: 10
+              timeoutSeconds: 2
+              failureThreshold: 3
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz/liveness
+                port: 7476
+              periodSeconds: 10
+              timeoutSeconds: 2
+              failureThreshold: 30
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 512Mi
+
+persistence:
+  config:
+    existingClaim: qui-config
+    globalMounts:
+      - path: /config
+  media:
+    existingClaim: media
+    globalMounts:
+      - path: /data
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+
+defaultPodOptions:
+  enableServiceLinks: false
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
