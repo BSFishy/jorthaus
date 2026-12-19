@@ -156,6 +156,30 @@ releases:
     values:
       - values/magnetissimo.yaml
 
+  - name: bazarr
+    namespace: media
+    createNamespace: true
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 4.2.0
+    needs:
+      - media/media-config
+      - media/sonarr
+      - media/radarr
+    values:
+      - values/bazarr.yaml
+
+  - name: bazarr-4k
+    namespace: media
+    createNamespace: true
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 4.2.0
+    needs:
+      - media/media-config
+      - media/sonarr-4k
+      - media/radarr-4k
+    values:
+      - values/bazarr-4k.yaml
+
   - name: recyclarr
     namespace: media
     createNamespace: true

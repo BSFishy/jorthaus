@@ -21,6 +21,10 @@ persistentVolumeClaims:
     storage: 1Gi
   - name: magnetissimo-data
     storage: 10Gi
+  - name: bazarr-config
+    storage: 2Gi
+  - name: bazarr-4k-config
+    storage: 2Gi
   - name: media
     storage: 1Ti
     accessMode: ReadWriteMany
@@ -52,3 +56,7 @@ services:
     port: 6969
   - name: magnetissimo
     port: 4000
+  - name: bazarr
+    port: 6767
+  - name: bazarr-4k
+    port: 6767

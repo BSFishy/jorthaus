@@ -20,6 +20,8 @@ locals {
     authentik_provider_proxy.prowlarr.id,
     authentik_provider_proxy.qbittorrent.id,
     authentik_provider_proxy.magnetissimo.id,
+    authentik_provider_proxy.bazarr.id,
+    authentik_provider_proxy.bazarr_4k.id,
   ]
 }
 

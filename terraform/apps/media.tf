@@ -123,3 +123,45 @@ resource "authentik_policy_binding" "qbittorrent_admins" {
   group  = data.authentik_group.jorthaus_admins.id
   order  = 0
 }
+
+resource "authentik_provider_proxy" "bazarr" {
+  name                  = "Bazarr"
+  external_host         = "https://bazarr.jort.haus"
+  mode                  = "forward_single"
+  access_token_validity = "hours=8"
+  authorization_flow    = data.authentik_flow.provider_authorization.id
+  invalidation_flow     = data.authentik_flow.provider_invalidation.id
+}
+
+resource "authentik_application" "bazarr" {
+  name              = "Bazarr"
+  slug              = "bazarr"
+  protocol_provider = authentik_provider_proxy.bazarr.id
+}
+
+resource "authentik_policy_binding" "bazarr_admins" {
+  target = authentik_application.bazarr.uuid
+  group  = data.authentik_group.jorthaus_admins.id
+  order  = 0
+}
+
+resource "authentik_provider_proxy" "bazarr_4k" {
+  name                  = "Bazarr 4K"
+  external_host         = "https://bazarr-4k.jort.haus"
+  mode                  = "forward_single"
+  access_token_validity = "hours=8"
+  authorization_flow    = data.authentik_flow.provider_authorization.id
+  invalidation_flow     = data.authentik_flow.provider_invalidation.id
+}
+
+resource "authentik_application" "bazarr_4k" {
+  name              = "Bazarr 4K"
+  slug              = "bazarr-4k"
+  protocol_provider = authentik_provider_proxy.bazarr_4k.id
+}
+
+resource "authentik_policy_binding" "bazarr_4k_admins" {
+  target = authentik_application.bazarr_4k.uuid
+  group  = data.authentik_group.jorthaus_admins.id
+  order  = 0
+}

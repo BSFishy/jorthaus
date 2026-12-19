@@ -1,0 +1,78 @@
+controllers:
+  bazarr-4k:
+    strategy: Recreate
+    pod:
+      labels:
+        jort.haus/media-app: bazarr-4k
+    containers:
+      app:
+        image:
+          repository: lscr.io/linuxserver/bazarr
+          tag: latest@sha256:eadd15749fabef3d6a8e4c65488bf71ee4df82e16c8bc7a030abedb0078d3fdb
+        env:
+          PUID: "1000"
+          PGID: "1000"
+          TZ: Etc/UTC
+          UMASK: "002"
+        ports:
+          - name: http
+            containerPort: 6767
+            protocol: TCP
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 6767
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 6767
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 6767
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 30
+        securityContext:
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+
+persistence:
+  config:
+    existingClaim: bazarr-4k-config
+    globalMounts:
+      - path: /config
+  media:
+    existingClaim: media
+    globalMounts:
+      - path: /data
+
+defaultPodOptions:
+  enableServiceLinks: false
+  automountServiceAccountToken: false
+  securityContext:
+    runAsUser: 0
+    runAsGroup: 0
+    runAsNonRoot: false
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
