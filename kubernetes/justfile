@@ -59,3 +59,8 @@ k8s-random-secret namespace secret key bytes='32':
 [group('kubernetes')]
 minecraft-rcon-secret:
   just k8s-random-secret minecraft minecraft-server-rcon rcon-password
+
+# rank PIA port-forwarding regions by latency from gaia-01
+[group('kubernetes')]
+pia-top-regions:
+  bash scripts/pia-top-regions

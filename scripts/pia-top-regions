@@ -1,0 +1,197 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: scripts/pia-top-regions [options]
+
+Refresh Gluetun's PIA server data, ping its UDP port-forwarding candidates from
+one Kubernetes node, and print the fastest regions by mean successful RTT.
+
+Options:
+  --top N                 Number of regions to print (default: 5)
+  --namespace NAME        Namespace containing qBittorrent (default: media)
+  --node NAME             Kubernetes node and SSH target (default: gaia-01)
+  --parallel N            Concurrent pings (default: 32)
+  --server-data FILE      Use an existing Gluetun servers.json file
+  --ping-results FILE     Use existing IP<TAB>RTT results (requires --server-data)
+  -h, --help              Show this help
+USAGE
+}
+
+top=5
+namespace=media
+node=gaia-01
+parallel=32
+server_data_input=
+ping_results_input=
+
+while (($#)); do
+  case "$1" in
+    --top)
+      top=${2:?--top requires a number}
+      shift 2
+      ;;
+    --namespace)
+      namespace=${2:?--namespace requires a name}
+      shift 2
+      ;;
+    --node)
+      node=${2:?--node requires a Kubernetes node name}
+      shift 2
+      ;;
+    --parallel)
+      parallel=${2:?--parallel requires a number}
+      shift 2
+      ;;
+    --server-data)
+      server_data_input=${2:?--server-data requires a file}
+      shift 2
+      ;;
+    --ping-results)
+      ping_results_input=${2:?--ping-results requires a file}
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      printf 'Unknown option: %s\n' "$1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+[[ $top =~ ^[1-9][0-9]*$ ]] || { echo '--top must be a positive integer' >&2; exit 2; }
+[[ $parallel =~ ^[1-9][0-9]*$ ]] || { echo '--parallel must be a positive integer' >&2; exit 2; }
+if [[ -n $ping_results_input && -z $server_data_input ]]; then
+  echo '--ping-results requires --server-data' >&2
+  exit 2
+fi
+
+for command in kubectl jq ssh awk sort; do
+  command -v "$command" >/dev/null || { printf 'Required command not found: %s\n' "$command" >&2; exit 127; }
+done
+
+workdir=$(mktemp -d)
+pod=
+cleanup() {
+  if [[ -n $pod ]]; then
+    kubectl -n "$namespace" delete pod "$pod" --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  fi
+  rm -rf "$workdir"
+}
+trap cleanup EXIT
+
+server_data="$workdir/servers.json"
+ping_results="$workdir/ping-results.tsv"
+endpoints="$workdir/endpoints.tsv"
+ips="$workdir/ips.txt"
+top_regions="$workdir/top-regions.tsv"
+
+if [[ -n $server_data_input ]]; then
+  [[ -r $server_data_input ]] || { printf 'Cannot read server data: %s\n' "$server_data_input" >&2; exit 1; }
+  cp "$server_data_input" "$server_data"
+else
+  image=$(kubectl -n "$namespace" get deployment qbittorrent -o json \
+    | jq -er '.spec.template.spec.containers[] | select(.name == "gluetun") | .image')
+  pod="pia-server-update-$(date +%s)-$RANDOM"
+
+  kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: $pod
+  namespace: $namespace
+spec:
+  nodeName: $node
+  restartPolicy: Never
+  activeDeadlineSeconds: 300
+  automountServiceAccountToken: false
+  initContainers:
+    - name: updater
+      image: $image
+      imagePullPolicy: IfNotPresent
+      command: ["/gluetun-entrypoint"]
+      args: ["update", "-enduser", "-providers", "private internet access"]
+      volumeMounts:
+        - name: gluetun-data
+          mountPath: /gluetun
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        allowPrivilegeEscalation: false
+  containers:
+    - name: hold
+      image: $image
+      imagePullPolicy: IfNotPresent
+      command: ["/bin/sh", "-c", "sleep 280"]
+      volumeMounts:
+        - name: gluetun-data
+          mountPath: /gluetun
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        allowPrivilegeEscalation: false
+  volumes:
+    - name: gluetun-data
+      emptyDir: {}
+EOF
+
+  if ! kubectl -n "$namespace" wait --for=condition=Ready "pod/$pod" --timeout=180s; then
+    kubectl -n "$namespace" logs "pod/$pod" -c updater --tail=100 >&2 || true
+    exit 1
+  fi
+  kubectl -n "$namespace" exec "$pod" -c hold -- cat /gluetun/servers.json > "$server_data"
+fi
+
+jq -er '."private internet access".servers[]? | select(.vpn == "openvpn" and .port_forward == true and .udp == true) | . as $server | $server.ips[]? | [$server.region, $server.server_name, $server.hostname, .] | @tsv' \
+  "$server_data" | sort -u > "$endpoints"
+[[ -s $endpoints ]] || { echo 'No UDP port-forwarding PIA servers found in server data' >&2; exit 1; }
+cut -f4 "$endpoints" | sort -u > "$ips"
+
+if [[ -n $ping_results_input ]]; then
+  [[ -r $ping_results_input ]] || { printf 'Cannot read ping results: %s\n' "$ping_results_input" >&2; exit 1; }
+  cp "$ping_results_input" "$ping_results"
+else
+  ssh_target="matt@${node}.node.jort.haus"
+  remote_command="xargs -P${parallel} -n1 sh -c 'ip=\$1; out=\$(ping -n -c 1 -W 1 \"\$ip\" 2>&1 || true); rtt=\$(printf \"%s\\n\" \"\$out\" | sed -n \"s/.*time=\\\\([0-9.]*\\\\) ms.*/\\\\1/p\" | tail -n 1); if [ -n \"\$rtt\" ]; then printf \"%s\\\\t%s\\\\n\" \"\$ip\" \"\$rtt\"; else printf \"%s\\\\tUNREACHABLE\\\\n\" \"\$ip\"; fi' _"
+  ssh -o BatchMode=yes -o ConnectTimeout=10 "$ssh_target" "$remote_command" \
+    < "$ips" > "$ping_results"
+fi
+
+awk -F '\t' '
+  FNR == NR { rtt[$1] = $2; next }
+  {
+    region = $1
+    ip = $4
+    key = region SUBSEP ip
+    if (seen[key]++) next
+    total[region]++
+    if ((ip in rtt) && rtt[ip] != "UNREACHABLE") {
+      responding[region]++
+      sum[region] += rtt[ip]
+    }
+  }
+  END {
+    for (region in total) {
+      if (responding[region]) {
+        printf "%.2f\t%s\t%d/%d\n", sum[region] / responding[region], region, responding[region], total[region]
+      }
+    }
+  }
+' "$ping_results" "$endpoints" | sort -t "$(printf '\t')" -k1,1n > "$workdir/ranked-regions.tsv"
+awk -v limit="$top" 'NR <= limit' "$workdir/ranked-regions.tsv" > "$top_regions"
+[[ -s $top_regions ]] || { echo 'No PIA endpoints answered ping' >&2; exit 1; }
+
+reachable=$(awk -F '\t' '$2 != "UNREACHABLE" { count++ } END { print count + 0 }' "$ping_results")
+unreachable=$(awk -F '\t' '$2 == "UNREACHABLE" { count++ } END { print count + 0 }' "$ping_results")
+printf 'Probed %s unique PIA endpoints from %s: %s reachable, %s unreachable.\n' \
+  "$(wc -l < "$ips" | tr -d ' ')" "$node" "$reachable" "$unreachable"
+printf '\nMean RTT by region (reachable IPs only):\n'
+printf 'AVG_MS\tREGION\tREACHABLE/TOTAL\n'
+cat "$top_regions"
+printf '\nSuggested SERVER_REGIONS=%s\n' \
+  "$(awk -F '\t' 'NR > 1 { printf "," } { printf "%s", $2 } END { print "" }' "$top_regions")"
