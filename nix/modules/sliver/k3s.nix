@@ -42,6 +42,9 @@ let
   dataplaneEnabled = enabled && role == "dataplane";
   stableApiHost = "k8s.service.jort.haus";
   stableApiAddress = "10.1.11.16";
+  minecraftAddress = "10.1.12.10";
+  forgejoSshAddress = "10.1.12.21";
+  ingressAddress = "10.1.12.20";
   bootstrapApiDnsName =
     if bootstrapHost == null then null else "${bootstrapHost.hostname}.node.jort.haus";
   apiPort = 6443;
@@ -215,7 +218,36 @@ in
   };
 
   config = lib.mkMerge [
-    { jorthaus.prometheus.systemdServices = systemdServices; }
+    {
+      jorthaus.prometheus.systemdServices = systemdServices;
+      jorthaus.dns.records = [
+        {
+          owner = "k8s.service";
+          type = "A";
+          data = stableApiAddress;
+        }
+        {
+          owner = "mc";
+          type = "A";
+          data = minecraftAddress;
+        }
+        {
+          owner = "ssh.git";
+          type = "A";
+          data = forgejoSshAddress;
+        }
+        {
+          owner = "*.mc";
+          type = "A";
+          data = minecraftAddress;
+        }
+        {
+          owner = "*";
+          type = "A";
+          data = ingressAddress;
+        }
+      ];
+    }
     (lib.mkIf active {
       jorthaus.prometheus.localSystemdServices = lib.optionals enabled [ "k3s.service" ];
       assertions = [

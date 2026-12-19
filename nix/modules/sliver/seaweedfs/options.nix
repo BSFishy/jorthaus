@@ -406,7 +406,26 @@ in
   };
 
   config = lib.mkMerge [
-    { jorthaus.prometheus.systemdServices = systemdServices; }
+    {
+      jorthaus.prometheus.systemdServices = systemdServices;
+      jorthaus.dns.records = [
+        {
+          owner = "seaweed-master.service";
+          type = "A";
+          data = config.jorthaus.seaweedfs.master.address;
+        }
+        {
+          owner = "seaweed-filer.service";
+          type = "A";
+          data = config.jorthaus.seaweedfs.filer.address;
+        }
+        {
+          owner = "s3.service";
+          type = "A";
+          data = config.jorthaus.seaweedfs.s3.address;
+        }
+      ];
+    }
     (lib.mkIf host.slivers.seaweedfs.enable {
       jorthaus.prometheus.localSystemdServices =
         lib.optionals controlplaneEnabled [

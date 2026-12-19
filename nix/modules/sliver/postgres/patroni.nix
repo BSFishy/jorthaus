@@ -164,7 +164,16 @@ let
 in
 {
   config = lib.mkMerge [
-    { jorthaus.prometheus.systemdServices = systemdServices; }
+    {
+      jorthaus.prometheus.systemdServices = systemdServices;
+      jorthaus.dns.records = [
+        {
+          owner = "postgres.service";
+          type = "A";
+          data = serviceAddress;
+        }
+      ];
+    }
     (lib.mkIf enabled {
       jorthaus.prometheus.localSystemdServices = [
         "patroni.service"

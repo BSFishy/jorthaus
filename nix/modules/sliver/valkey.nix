@@ -128,7 +128,16 @@ let
 in
 {
   config = lib.mkMerge [
-    { jorthaus.prometheus.systemdServices = systemdServices; }
+    {
+      jorthaus.prometheus.systemdServices = systemdServices;
+      jorthaus.dns.records = [
+        {
+          owner = "valkey.service";
+          type = "A";
+          data = serviceAddress;
+        }
+      ];
+    }
     (lib.mkIf enabled {
       jorthaus.prometheus.localSystemdServices = [
         "redis-valkey.service"

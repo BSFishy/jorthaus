@@ -26,7 +26,16 @@ let
 in
 {
   config = lib.mkMerge [
-    { jorthaus.prometheus.systemdServices = systemdServices; }
+    {
+      jorthaus.prometheus.systemdServices = systemdServices;
+      jorthaus.dns.records = [
+        {
+          owner = "pgbouncer.service";
+          type = "A";
+          data = serviceAddress;
+        }
+      ];
+    }
     (lib.mkIf enabled {
       jorthaus.prometheus.localSystemdServices = [ "pgbouncer.service" ];
       jorthaus.routing.loopbackAddresses = [ "${serviceAddress}/32" ];

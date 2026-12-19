@@ -6,6 +6,7 @@ _:
     ./age.nix
     ./bird.nix
     ./boot.nix
+    ./coredns.nix
     ./disko.nix
     ./ephemeral-root.nix
     ./hardware.nix
