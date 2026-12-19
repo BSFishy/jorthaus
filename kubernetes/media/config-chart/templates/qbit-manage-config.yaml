@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: qbit-manage-default-config
+  namespace: {{ .Release.Namespace }}
+data:
+  config.yml: |
+{{ .Files.Get "files/qbit-manage-config.yml" | indent 4 }}

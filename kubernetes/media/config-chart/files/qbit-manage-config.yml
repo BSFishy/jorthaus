@@ -1,0 +1,24 @@
+commands:
+  recheck: false
+  cat_update: false
+  tag_update: false
+  rem_unregistered: true
+  tag_tracker_error: false
+  rem_orphaned: true
+  tag_nohardlinks: false
+  share_limits: false
+  skip_cleanup: true
+  skip_qb_version_check: false
+  dry_run: true
+
+qbt:
+  host: http://qbittorrent.media.svc.cluster.local:80
+
+directory:
+  root_dir: /data/torrents
+
+cat:
+  movies-4k: /data/torrents/movies/4k
+  movies-hd: /data/torrents/movies/hd
+  tv-4k: /data/torrents/tv/4k
+  tv-hd: /data/torrents/tv/hd

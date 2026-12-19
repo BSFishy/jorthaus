@@ -1,0 +1,86 @@
+controllers:
+  qbit-manage:
+    pod:
+      labels:
+        jort.haus/media-app: qbit-manage
+    initContainers:
+      seed-config:
+        image:
+          repository: busybox
+          tag: 1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+        command: [sh, -ec]
+        args:
+          - |
+            if [ ! -e /config/config.yml ]; then
+              cp /seed/config.yml /config/config.yml
+            fi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+    containers:
+      app:
+        image:
+          repository: ghcr.io/stuffanthings/qbit_manage
+          tag: v5.0.0@sha256:42eb8c7071f753192c7fbc55e398228fc803a25ca70f810d3fae0db3e8896c51
+        env:
+          QBT_CONFIG_DIR: /config
+          QBT_RUN: "false"
+          QBT_SCHEDULE: "1440"
+          QBT_WEB_SERVER: "false"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 512Mi
+
+persistence:
+  config:
+    existingClaim: qbit-manage-config
+    advancedMounts:
+      qbit-manage:
+        seed-config:
+          - path: /config
+        app:
+          - path: /config
+  seed:
+    type: configMap
+    name: qbit-manage-default-config
+    advancedMounts:
+      qbit-manage:
+        seed-config:
+          - path: /seed
+            readOnly: true
+  media:
+    existingClaim: media
+    advancedMounts:
+      qbit-manage:
+        app:
+          - path: /data
+  tmp:
+    type: emptyDir
+    advancedMounts:
+      qbit-manage:
+        app:
+          - path: /tmp
+
+defaultPodOptions:
+  enableServiceLinks: false
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
