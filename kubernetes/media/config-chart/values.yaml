@@ -19,6 +19,8 @@ persistentVolumeClaims:
     storage: 1Gi
   - name: qbitrr-config
     storage: 1Gi
+  - name: magnetissimo-data
+    storage: 10Gi
   - name: media
     storage: 1Ti
     accessMode: ReadWriteMany
@@ -48,3 +50,5 @@ services:
     port: 7476
   - name: qbitrr
     port: 6969
+  - name: magnetissimo
+    port: 4000

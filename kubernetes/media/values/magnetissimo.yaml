@@ -1,0 +1,83 @@
+controllers:
+  magnetissimo:
+    strategy: Recreate
+    pod:
+      labels:
+        jort.haus/media-app: magnetissimo
+    containers:
+      app:
+        image:
+          repository: ghcr.io/sergiotapia/magnetissimo
+          tag: 3.1.1@sha256:6248eca5232ac40893812045b362256c625c0840614279dcbfc6bf482a97f858
+        env:
+          PHX_HOST: magnetissimo.jort.haus
+          TZ: Etc/UTC
+        ports:
+          - name: http
+            containerPort: 4000
+            protocol: TCP
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/latest
+                port: 4000
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/latest
+                port: 4000
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/latest
+                port: 4000
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 30
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+
+persistence:
+  data:
+    existingClaim: magnetissimo-data
+    globalMounts:
+      - path: /data
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+
+defaultPodOptions:
+  enableServiceLinks: false
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault

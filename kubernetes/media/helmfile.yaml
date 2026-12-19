@@ -111,6 +111,16 @@ releases:
     values:
       - values/qbitrr.yaml
 
+  - name: magnetissimo
+    namespace: media
+    createNamespace: true
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 4.2.0
+    needs:
+      - media/media-config
+    values:
+      - values/magnetissimo.yaml
+
   - name: recyclarr
     namespace: media
     createNamespace: true
