@@ -1,0 +1,40 @@
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: jellyfin-openbao
+  namespace: {{ .Release.Namespace }}
+spec:
+  provider:
+    vault:
+      server: https://openbao.service.jort.haus:8200
+      path: authentik
+      version: v2
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: jellyfin
+          serviceAccountRef:
+            audiences:
+              - vault
+            name: openbao-secret-sync
+            namespace: {{ .Release.Namespace }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: jellyfin-oidc
+  namespace: {{ .Release.Namespace }}
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: jellyfin-openbao
+    kind: SecretStore
+  target:
+    name: jellyfin-oidc
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  data:
+    - secretKey: client-secret
+      remoteRef:
+        key: jellyfin-oidc
+        property: client_secret

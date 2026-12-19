@@ -1,8 +1,32 @@
+repositories:
+  - name: jellyfin
+    url: https://jellyfin.github.io/jellyfin-helm
+  - name: rocm-device-plugin
+    url: https://rocm.github.io/k8s-device-plugin/
+
 releases:
   - name: media-config
     namespace: media
     createNamespace: true
     chart: ./config-chart
+
+  - name: amd-gpu-device-plugin
+    namespace: kube-system
+    chart: rocm-device-plugin/amd-gpu
+    version: 0.22.0
+    values:
+      - values/amd-gpu-device-plugin.yaml
+
+  - name: jellyfin
+    namespace: media
+    createNamespace: true
+    chart: jellyfin/jellyfin
+    version: 3.7.0
+    needs:
+      - media/media-config
+      - kube-system/amd-gpu-device-plugin
+    values:
+      - values/jellyfin.yaml
 
   - name: sonarr
     namespace: media

@@ -89,6 +89,12 @@ spec:
       services:
         - name: qbitrr
           port: 6969
+    - match: Host(`jellyfin.jort.haus`)
+      kind: Rule
+      priority: 10
+      services:
+        - name: jellyfin
+          port: 8096
     - match: Host(`magnetissimo.jort.haus`) && PathPrefix(`/outpost.goauthentik.io/`)
       kind: Rule
       priority: 20

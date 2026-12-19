@@ -1,0 +1,77 @@
+replicaCount: 1
+revisionHistoryLimit: 3
+deploymentStrategy:
+  type: Recreate
+
+image:
+  repository: docker.io/jellyfin/jellyfin
+  tag: "12.4"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8096
+
+resources:
+  requests:
+    amd.com/gpu: 1
+  limits:
+    amd.com/gpu: 1
+
+serviceAccount:
+  automount: false
+
+podSecurityContext:
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+podLabels:
+  jort.haus/media-app: jellyfin
+
+jellyfin:
+  enableDLNA: false
+  env:
+    - name: JELLYFIN_PublishedServerUrl
+      value: https://jellyfin.jort.haus
+
+volumeMounts:
+  - name: media
+    mountPath: /data
+    readOnly: true
+  - name: jellyfin-oidc-client-secret
+    mountPath: /run/secrets/jellyfin-oidc
+    readOnly: true
+
+volumes:
+  - name: jellyfin-oidc-client-secret
+    secret:
+      secretName: jellyfin-oidc
+      items:
+        - key: client-secret
+          path: client_secret
+
+persistence:
+  config:
+    enabled: true
+    type: pvc
+    accessMode: ReadWriteOnce
+    size: 10Gi
+    storageClass: seaweedfs-storage
+  media:
+    enabled: true
+    type: pvc
+    existingClaim: media
+    readOnly: true
+  cache:
+    enabled: false
