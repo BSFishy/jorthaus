@@ -32,7 +32,7 @@
 
   ipam = {
     interface = "enp1s0";
-    nameservers = [ "10.1.0.1" ];
+    nameservers = [ "10.1.11.18" ];
     ipv4 = {
       address = "10.1.10.1";
       prefixLength = 16;
