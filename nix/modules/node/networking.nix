@@ -59,6 +59,8 @@ in
       networkConfig = {
         DHCP = "no";
         DNSDefaultRoute = false;
+        IPv6AcceptRA = true;
+        IPv6PrivacyExtensions = false;
         VLAN = [
           "bond0.3"
           "bond0.5"
@@ -73,6 +75,7 @@ in
       # resulting Traefik IPv6 VIP as an internal AAAA record and validate
       # both address families from LAN clients.
       ipv6AcceptRAConfig = {
+        Token = "prefixstable";
         UseDNS = false;
         UseDomains = false;
       };

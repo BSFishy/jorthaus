@@ -113,4 +113,30 @@ in
     gaia-01
     gaia-02
   ];
+
+  "secrets/knot-transfer-key.age".publicKeys = all;
+  "secrets/knot-ddns-gaia-01.age".publicKeys = [
+    matt
+    gaia-01
+  ];
+  "secrets/knot-ddns-gaia-02.age".publicKeys = [
+    matt
+    gaia-01
+    gaia-02
+  ];
+  "secrets/knot-ddns-gaia-03.age".publicKeys = [
+    matt
+    gaia-01
+    gaia-03
+  ];
+  "secrets/knot-ddns-gaia-04.age".publicKeys = [
+    matt
+    gaia-01
+    gaia-04
+  ];
+  "secrets/knot-ddns-gaia-05.age".publicKeys = [
+    matt
+    gaia-01
+    gaia-05
+  ];
 }

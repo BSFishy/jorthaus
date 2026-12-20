@@ -12,6 +12,7 @@ _:
     ./hardware.nix
     ./haproxy.nix
     ./impermanence.nix
+    ./knot.nix
     ./locale.nix
     ./networking.nix
     ./openbao-agent.nix
