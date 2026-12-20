@@ -116,6 +116,14 @@ in
           }
         }
 
+        # This negative response tells Firefox to use the network-provided resolver in default DoH mode.
+        use-application-dns.net:53 {
+          import common
+          template IN ANY {
+            rcode NXDOMAIN
+          }
+        }
+
         jort.haus:53 {
           import common
           file ${zoneFile} jort.haus.
