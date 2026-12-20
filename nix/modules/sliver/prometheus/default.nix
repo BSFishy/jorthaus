@@ -610,7 +610,7 @@ in
               serviceName = "traefik-metrics";
               portName = "metrics";
             };
-            sample_limit = 1000;
+            sample_limit = 2000;
             metric_relabel_configs = [
               {
                 source_labels = [ "__name__" ];
@@ -642,7 +642,7 @@ in
               serviceName = "authentik-server-metrics";
               portName = "metrics";
             };
-            sample_limit = 2000;
+            sample_limit = 3000;
             metric_relabel_configs = [
               {
                 source_labels = [ "__name__" ];
