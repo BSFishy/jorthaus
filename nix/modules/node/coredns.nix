@@ -116,6 +116,11 @@ in
           import common
           file ${zoneFile} jort.haus.
         }
+
+        node.jort.haus:53 {
+          import common
+          forward . 127.0.0.1
+        }
       '';
     };
 
