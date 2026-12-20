@@ -93,6 +93,11 @@ in
         description = "Static DNS servers for the node.";
       };
 
+      ulaAddress = mkOption {
+        type = types.str;
+        description = "Stable ULA address for the node on the Homelab LAN.";
+      };
+
       ipv4 = {
         address = mkOption {
           type = types.str;

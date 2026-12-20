@@ -24,5 +24,12 @@ router bgp ${router_as}
 %{ endfor ~}
  exit-address-family
 !
+ address-family ipv6 unicast
+%{ for neighbor in neighbors ~}
+  neighbor ${neighbor.address} activate
+  neighbor ${neighbor.address} soft-reconfiguration inbound
+%{ endfor ~}
+ exit-address-family
+!
 line vty
 !

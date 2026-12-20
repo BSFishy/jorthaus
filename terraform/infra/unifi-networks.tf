@@ -29,6 +29,10 @@ resource "unifi_network" "discovery" {
   name   = each.value.name
   site   = var.site
   subnet = each.value.subnet
+  ipv6 = each.key == "homelab" ? {
+    setting_preference = "manual"
+    aliases            = ["fdc8:5898:60c2:0010::1/64"]
+  } : null
 
   multicast_dns = true
   igmp_snooping = true
@@ -44,7 +48,6 @@ resource "unifi_network" "discovery" {
       gateway_type,
       internet_access,
       ip_aliases,
-      ipv6,
       lte_lan,
       nat_outbound_ip_addresses,
       network_isolation,

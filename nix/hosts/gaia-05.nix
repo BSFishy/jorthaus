@@ -21,6 +21,7 @@
   ipam = {
     interface = "enp2s0";
     nameservers = [ "10.1.11.18" ];
+    ulaAddress = "fdc8:5898:60c2:0010::15";
     ipv4 = {
       address = "10.1.10.5";
       prefixLength = 16;

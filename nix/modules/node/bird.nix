@@ -8,6 +8,8 @@
 let
   infraServiceSubnet = "10.1.11.0/24";
   kubernetesLoadBalancerSubnet = "10.1.12.0/24";
+  corednsServiceAddressV6 = "fdc8:5898:60c2:0001::53/128";
+  nodeUlaAddress = host.ipam.ulaAddress;
   nodeAs = 64512;
   routerAs = 64512;
   routerAddress = host.ipam.ipv4.gateway;
@@ -18,7 +20,7 @@ in
     loopbackAddresses = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
-      description = "IPv4 service addresses to assign to the loopback interface.";
+      description = "Service addresses to assign to the loopback interface.";
     };
   };
 
@@ -89,6 +91,7 @@ in
 
           protocol direct direct_lo {
             ipv4;
+            ipv6;
             interface "lo";
           }
 
@@ -122,6 +125,11 @@ in
             route ${kubernetesLoadBalancerSubnet} blackhole;
           }
 
+          filter export_service_ipv6 {
+            if net = ${corednsServiceAddressV6} then accept;
+            reject;
+          }
+
           protocol bgp upstream {
             local as ${toString nodeAs};
             neighbor ${routerAddress} as ${toString routerAs};
@@ -132,6 +140,12 @@ in
             ipv4 {
               import none;
               export filter export_service_ipv4;
+            };
+
+            ipv6 {
+              import none;
+              export filter export_service_ipv6;
+              next hop address ${nodeUlaAddress};
             };
           }
         '';

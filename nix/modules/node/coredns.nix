@@ -6,6 +6,7 @@
 }:
 let
   serviceAddress = "10.1.11.18";
+  serviceAddressV6 = "fdc8:5898:60c2:0001::53";
   dns = config.jorthaus.dns;
   zoneRecords = lib.concatMapStringsSep "\n" (
     record: "${record.owner} ${toString record.ttl} IN ${record.type} ${record.data}"
@@ -82,7 +83,10 @@ in
 
   config = {
     jorthaus.dns.serial = 2;
-    jorthaus.routing.loopbackAddresses = [ "${serviceAddress}/32" ];
+    jorthaus.routing.loopbackAddresses = [
+      "${serviceAddress}/32"
+      "${serviceAddressV6}/128"
+    ];
 
     networking.firewall.allowedTCPPorts = [ 53 ];
     networking.firewall.allowedUDPPorts = [ 53 ];
@@ -91,7 +95,7 @@ in
       enable = true;
       config = ''
         (common) {
-          bind ${serviceAddress}
+          bind ${serviceAddress} ${serviceAddressV6}
           errors
           health 127.0.0.1:8080 {
             lameduck 5s

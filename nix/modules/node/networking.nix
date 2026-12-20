@@ -2,6 +2,7 @@
 let
   ipam = host.ipam;
   ipv4 = ipam.ipv4;
+  ulaAddress = ipam.ulaAddress;
   nameservers = ipam.nameservers;
   uplinkInterface = "bond0";
 in
@@ -50,7 +51,9 @@ in
 
     "10-uplink" = {
       matchConfig.Name = uplinkInterface;
-      address = lib.optional (ipv4 != null) "${ipv4.address}/${toString ipv4.prefixLength}";
+      address =
+        lib.optional (ipv4 != null) "${ipv4.address}/${toString ipv4.prefixLength}"
+        ++ [ "${ulaAddress}/64" ];
       dns = nameservers;
       routes = lib.optional (ipv4 != null && ipv4 ? gateway) {
         Gateway = ipv4.gateway;
