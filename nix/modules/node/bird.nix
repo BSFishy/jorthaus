@@ -27,6 +27,12 @@ in
   config =
     let
       loopbackAddresses = config.jorthaus.routing.loopbackAddresses;
+      heimdallAddresses = lib.mapAttrsToList (
+        _: service: service.address
+      ) config.jorthaus.heimdall.services;
+      staticLoopbackAddresses = lib.filter (
+        address: !(lib.elem address heimdallAddresses)
+      ) loopbackAddresses;
     in
     {
       networking.firewall.allowedTCPPorts = [ 179 ];
@@ -35,9 +41,9 @@ in
         3785
       ];
 
-      systemd.network.networks."10-loopback" = lib.mkIf (loopbackAddresses != [ ]) {
+      systemd.network.networks."10-loopback" = lib.mkIf (staticLoopbackAddresses != [ ]) {
         matchConfig.Name = "lo";
-        address = loopbackAddresses;
+        address = staticLoopbackAddresses;
       };
 
       users.users.matt.extraGroups = [ "bird" ];

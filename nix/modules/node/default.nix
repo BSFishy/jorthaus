@@ -11,6 +11,7 @@ _:
     ./ephemeral-root.nix
     ./hardware.nix
     ./haproxy.nix
+    ./heimdall.nix
     ./impermanence.nix
     ./knot.nix
     ./locale.nix

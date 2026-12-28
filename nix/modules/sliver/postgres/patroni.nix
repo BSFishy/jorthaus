@@ -18,6 +18,13 @@ let
   serviceAddress = "10.1.11.11";
   patroniDataDir = "/srv/patroni";
   postgresDataDir = "/srv/postgres/${pkgs.postgresql.psqlSchema}";
+  postgresHeimdallCheck = pkgs.writeShellApplication {
+    name = "heimdall-postgres-check";
+    runtimeInputs = [ pkgs.postgresql ];
+    text = ''
+      exec pg_isready --quiet --host 127.0.0.1 --port ${toString postgresPort} --timeout 1
+    '';
+  };
   certName = "postgres-${host.hostname}";
   nodeDnsName = "${host.hostname}.node.jort.haus";
   serviceDnsName = "postgres.service.jort.haus";
@@ -371,9 +378,8 @@ in
         };
       };
 
-      # TODO: Gate anycast advertisement for the Postgres VIP on local health so
-      # the service address withdraws when this node cannot serve the intended
-      # role.
+      # Heimdall advertises this node's Postgres VIP only while the local
+      # HAProxy health check can reach a Patroni leader.
       jorthaus.haproxy.services.postgres-rw = {
         enable = true;
         address = serviceAddress;
@@ -382,6 +388,7 @@ in
         # Authentik keeps PostgreSQL connections open for its outpost event path.
         frontendConfig = ''
           timeout client 1h
+          bind 127.0.0.1:${toString postgresPort}
         '';
         backendConfig = ''
           timeout server 1h
@@ -391,12 +398,17 @@ in
         '';
         backends = map (peer: {
           name = peer.hostname;
-          address = "${peer.hostname}.node.jort.haus";
+          address = peer.ipam.ipv4.address;
           port = postgresPort;
           options = "check port ${toString restApiPort} check-ssl verify required ca-file ${caFile} verifyhost ${peer.hostname}.node.jort.haus sni str(${peer.hostname}.node.jort.haus) inter 2s fall 2 rise 1";
         }) postgresHosts;
         after = [ "patroni.service" ];
         wants = [ "patroni.service" ];
+      };
+
+      jorthaus.heimdall.services.postgres-rw = lib.mkIf host.slivers.postgres.enable {
+        address = "${serviceAddress}/32";
+        command = [ "${postgresHeimdallCheck}/bin/heimdall-postgres-check" ];
       };
 
       environment.systemPackages = [

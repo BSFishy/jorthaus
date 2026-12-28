@@ -23,6 +23,29 @@ let
   caFile = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
   passwordSecretName = "pgbouncer-seaweedfs-postgres-password";
   passwordFile = config.age.secrets.${passwordSecretName}.path;
+  pgbouncerHeimdallCheck = pkgs.writeShellApplication {
+    name = "heimdall-pgbouncer-check";
+    runtimeInputs = [ pkgs.postgresql ];
+    text = ''
+      password="$(<"$CREDENTIALS_DIRECTORY/pgbouncer-password")"
+      export PGPASSWORD="$password"
+      unset password
+      export PGSSLMODE=require
+
+      exec psql \
+        --no-password \
+        --no-psqlrc \
+        --quiet \
+        --tuples-only \
+        --no-align \
+        --host 127.0.0.1 \
+        --port ${toString pgbouncerPort} \
+        --username seaweedfs_static \
+        --dbname seaweedfs \
+        --set ON_ERROR_STOP=1 \
+        --command 'SELECT 1' >/dev/null
+    '';
+  };
 in
 {
   config = lib.mkMerge [
@@ -39,6 +62,14 @@ in
     (lib.mkIf enabled {
       jorthaus.prometheus.localSystemdServices = [ "pgbouncer.service" ];
       jorthaus.routing.loopbackAddresses = [ "${serviceAddress}/32" ];
+      jorthaus.heimdall.services.pgbouncer-rw = {
+        address = "${serviceAddress}/32";
+        command = [ "${pgbouncerHeimdallCheck}/bin/heimdall-pgbouncer-check" ];
+      };
+
+      systemd.services.heimdall.serviceConfig.LoadCredential = [
+        "pgbouncer-password:${passwordFile}"
+      ];
 
       assertions = [
         {
@@ -66,7 +97,7 @@ in
         openFirewall = true;
         settings = {
           pgbouncer = {
-            listen_addr = serviceAddress;
+            listen_addr = "${serviceAddress},127.0.0.1";
             listen_port = pgbouncerPort;
             auth_type = "scram-sha-256";
             auth_file = "/run/pgbouncer/userlist.txt";
@@ -91,6 +122,8 @@ in
       };
 
       systemd.services.pgbouncer = {
+        restartTriggers = [ config.environment.etc."pgbouncer/pgbouncer.ini".source ];
+        reloadTriggers = lib.mkForce [ ];
         after = [
           "var-lib-acme.mount"
           "acme-order-renew-${certName}.service"

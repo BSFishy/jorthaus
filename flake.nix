@@ -78,6 +78,7 @@
               inherit pkgs system hostNames;
             };
             ssdp-relay-image = import ./nix/packages/ssdp-relay.nix { inherit pkgs; };
+            heimdall = pkgs.callPackage ./nix/packages/heimdall.nix { };
             openbao-plugin-secrets-nats = pkgs.callPackage ./nix/packages/openbao-plugin-secrets-nats.nix { };
           }
           // pkgs.lib.optionalAttrs (system == "x86_64-linux") {
