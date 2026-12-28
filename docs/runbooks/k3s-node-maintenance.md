@@ -65,6 +65,23 @@ service, node, and running pods to recover, then uncordon. Do not run
 `just restart-k8s` before such a switch: that recipe uncordons after its
 restart, before the switch occurs.
 
+## Recover a node that is already NotReady and cordoned
+
+Use `just recover-k8s <gaia-node>` only when the target is already NotReady and
+cordoned. The recovery runner requires the Kubernetes API to be reachable, all
+other nodes to be Ready, two other Ready control-plane peers for a control-plane
+target, the target's K3s service to be active or activating, and the local
+PostgreSQL and PgBouncer service addresses to be present and accepting
+connections. It refuses to run if any non-`kube-system` pod is recorded on the
+target.
+
+Because an unresponsive kubelet cannot reliably complete normal evictions,
+inspect the target's pods, active backups, and workload-specific maintenance
+requirements before using this path. The runner does not drain or force-delete
+pods. It restarts K3s while the node remains cordoned, waits for the service,
+node, and running pods to recover, and uncordons only after those checks pass.
+If any recovery check fails, the node remains cordoned for investigation.
+
 ## Workload and storage verification
 
 Normal pod termination gives applications their configured grace period to

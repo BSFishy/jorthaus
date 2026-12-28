@@ -68,10 +68,15 @@ switch host:
   # before activation, then uncordon after recovery only if this switch did.
   nh os switch --elevation-strategy passwordless --show-activation-logs --target-host {{host}}.node.jort.haus .#{{host}}
 
-# Restart K3s on one node using the documented cordon/drain procedure.
+# Restart K3s on one healthy node using the documented cordon/drain procedure.
 [group('kubernetes')]
 restart-k8s host:
   scripts/restart-k8s-node '{{host}}'
+
+# Recover a node that is already NotReady and cordoned.
+[group('kubernetes')]
+recover-k8s host:
+  scripts/recover-k8s-node '{{host}}'
 
 # install a nixos node from a live environment over ssh
 [group('nix')]
