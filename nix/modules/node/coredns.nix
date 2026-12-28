@@ -100,7 +100,7 @@ in
           health 127.0.0.1:8080 {
             lameduck 5s
           }
-          ready 127.0.0.1:8181
+          ready 127.0.0.1:8182
           prometheus :9153
           cache 30
           loop
