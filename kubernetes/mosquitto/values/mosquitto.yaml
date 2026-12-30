@@ -1,0 +1,9 @@
+image:
+  repository: eclipse-mosquitto
+  tag: "2.0.23"
+
+persistence:
+  size: 1Gi
+
+service:
+  loadBalancerIP: 10.1.12.22

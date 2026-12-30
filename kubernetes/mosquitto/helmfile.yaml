@@ -1,0 +1,7 @@
+releases:
+  - name: mosquitto
+    namespace: mosquitto
+    createNamespace: true
+    chart: ./config-chart
+    values:
+      - values/mosquitto.yaml

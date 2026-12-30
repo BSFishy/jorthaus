@@ -13,6 +13,7 @@ helmfiles:
   - path: ssdp-relay/helmfile.yaml
   - path: generic-device-plugin/helmfile.yaml
   - path: home-assistant/helmfile.yaml
+  - path: mosquitto/helmfile.yaml
   - path: seaweedfs-csi/helmfile.yaml
   - path: seaweedfs-csi-metrics/helmfile.yaml
   - path: kured/helmfile.yaml
