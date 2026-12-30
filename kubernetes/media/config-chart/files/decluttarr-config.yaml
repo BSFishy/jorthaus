@@ -1,0 +1,49 @@
+general:
+  log_level: INFO
+  test_run: false
+  timer: 10
+  private_tracker_handling: remove_from_queue
+  public_tracker_handling: remove
+  protected_tag: Keep
+
+job_defaults:
+  max_strikes: 3
+
+jobs:
+  remove_bad_files: {}
+  remove_failed_downloads: {}
+  remove_failed_imports:
+    message_patterns:
+      - "Not a Custom Format upgrade for existing*"
+      - "Not an upgrade for existing*"
+      - "*Found potentially dangerous file with extension*"
+      - "Invalid video file*"
+      - "No files found are eligible for import*"
+      - "One or more episodes expected in this release were not imported or missing from the release"
+  remove_metadata_missing: {}
+  remove_missing_files: {}
+  remove_orphans: {}
+  remove_slow:
+    # Decluttarr measures decimal KB/s between 10-minute passes; 103 KB/s is about 100 KiB/s.
+    min_speed: 103
+    max_strikes: 3
+  remove_stalled:
+    max_strikes: 3
+  remove_unmonitored: {}
+
+instances:
+  sonarr:
+    - base_url: "http://sonarr.media.svc.cluster.local:8989"
+      api_key: !ENV SONARR_API_KEY
+    - base_url: "http://sonarr-4k.media.svc.cluster.local:8989"
+      api_key: !ENV SONARR_4K_API_KEY
+  radarr:
+    - base_url: "http://radarr.media.svc.cluster.local:7878"
+      api_key: !ENV RADARR_API_KEY
+    - base_url: "http://radarr-4k.media.svc.cluster.local:7878"
+      api_key: !ENV RADARR_4K_API_KEY
+
+download_clients:
+  qbittorrent:
+    - base_url: "http://qbittorrent.media.svc.cluster.local:80"
+      name: "qBittorrent"

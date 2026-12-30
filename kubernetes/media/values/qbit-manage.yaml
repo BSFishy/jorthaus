@@ -11,9 +11,7 @@ controllers:
         command: [sh, -ec]
         args:
           - |
-            if [ ! -e /config/config.yml ]; then
-              cp /seed/config.yml /config/config.yml
-            fi
+            cp /seed/config.yml /config/config.yml
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true

@@ -5,11 +5,11 @@ commands:
   rem_unregistered: true
   tag_tracker_error: false
   rem_orphaned: true
-  tag_nohardlinks: false
-  share_limits: false
+  tag_nohardlinks: true
+  share_limits: true
   skip_cleanup: true
   skip_qb_version_check: false
-  dry_run: true
+  dry_run: false
 
 qbt:
   host: http://qbittorrent.media.svc.cluster.local:80
@@ -22,3 +22,17 @@ cat:
   movies-hd: /data/torrents/movies/hd
   tv-4k: /data/torrents/tv/4k
   tv-hd: /data/torrents/tv/hd
+
+nohardlinks:
+  movies-4k: {}
+  movies-hd: {}
+  tv-4k: {}
+  tv-hd: {}
+
+share_limits:
+  noHL:
+    priority: 1
+    include_any_tags:
+      - noHL
+    max_seeding_time: 1h
+    cleanup: true

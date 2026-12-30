@@ -1,0 +1,88 @@
+controllers:
+  decluttarr:
+    pod:
+      labels:
+        jort.haus/media-app: decluttarr
+    containers:
+      app:
+        image:
+          repository: ghcr.io/manimatter/decluttarr
+          tag: v2.2.0
+        env:
+          PUID: "1000"
+          PGID: "1000"
+          SONARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: sonarr-api-key
+                key: password
+          SONARR_4K_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: sonarr-4k-api-key
+                key: password
+          RADARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: radarr-api-key
+                key: password
+          RADARR_4K_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: radarr-4k-api-key
+                key: password
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+
+persistence:
+  config:
+    type: configMap
+    name: decluttarr-config
+    items:
+      - key: config.yaml
+        path: config.yaml
+    advancedMounts:
+      decluttarr:
+        app:
+          - path: /app/config
+            readOnly: true
+  tmp:
+    type: emptyDir
+    advancedMounts:
+      decluttarr:
+        app:
+          - path: /tmp
+  temp:
+    type: emptyDir
+    advancedMounts:
+      decluttarr:
+        app:
+          - path: /temp
+  logs:
+    type: emptyDir
+    advancedMounts:
+      decluttarr:
+        app:
+          - path: /app/logs
+
+defaultPodOptions:
+  enableServiceLinks: false
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault

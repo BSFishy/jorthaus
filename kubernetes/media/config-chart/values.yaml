@@ -17,8 +17,6 @@ persistentVolumeClaims:
     storage: 1Gi
   - name: qbit-manage-config
     storage: 1Gi
-  - name: qbitrr-config
-    storage: 1Gi
   - name: magnetissimo-data
     storage: 10Gi
   - name: bazarr-config
@@ -52,8 +50,6 @@ services:
     port: 8191
   - name: qui
     port: 7476
-  - name: qbitrr
-    port: 6969
   - name: magnetissimo
     port: 4000
   - name: bazarr

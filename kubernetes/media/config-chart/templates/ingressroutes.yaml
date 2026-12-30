@@ -83,12 +83,6 @@ spec:
       services:
         - name: qui
           port: 7476
-    - match: Host(`qbitrr.jort.haus`)
-      kind: Rule
-      priority: 10
-      services:
-        - name: qbitrr
-          port: 6969
     - match: Host(`jellyfin.jort.haus`)
       kind: Rule
       priority: 10

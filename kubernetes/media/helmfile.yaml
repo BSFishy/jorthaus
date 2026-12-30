@@ -131,7 +131,7 @@ releases:
     values:
       - values/qbit-manage.yaml
 
-  - name: qbitrr
+  - name: decluttarr
     namespace: media
     createNamespace: true
     chart: oci://ghcr.io/bjw-s-labs/helm/app-template
@@ -144,7 +144,7 @@ releases:
       - media/radarr
       - media/radarr-4k
     values:
-      - values/qbitrr.yaml
+      - values/decluttarr.yaml
 
   - name: magnetissimo
     namespace: media
